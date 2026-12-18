@@ -33,11 +33,15 @@ class FastApiService
     }
 
     /**
-     * Prepare feature dataset for campaigns.
+     * Prepare feature dataset for campaigns (optionally filtered by campaign IDs).
      */
-    public function prepareCampaignDataset(): array
+    public function prepareCampaignDataset(?array $campaignIds = null): array
     {
-        $campaigns = Campaign::with(['adPerformances', 'platform'])->get();
+        $query = Campaign::with(['adPerformances', 'platform']);
+        if ($campaignIds !== null) {
+            $query->whereIn('id', $campaignIds);
+        }
+        $campaigns = $query->get();
         $dataset = [];
 
         foreach ($campaigns as $camp) {
@@ -73,14 +77,15 @@ class FastApiService
     }
 
     /**
-     * Execute K-Means clustering with given K.
+     * Execute K-Means clustering with given K (0 = auto via Silhouette Score).
      */
-    public function runClustering(int $k = 3): array
+    public function runClustering(int $k = 0, ?array $campaignIds = null): array
     {
-        $dataset = $this->prepareCampaignDataset();
+        $dataset = $this->prepareCampaignDataset($campaignIds);
+        $minRequired = $k > 0 ? $k : 2;
 
-        if (count($dataset) < $k) {
-            throw new \Exception("Jumlah data kampanye (" . count($dataset) . ") lebih sedikit dari jumlah K ({$k}).");
+        if (count($dataset) < $minRequired) {
+            throw new \Exception("Jumlah data kampanye (" . count($dataset) . ") lebih sedikit dari minimal ({$minRequired}).");
         }
 
         $resultPayload = null;
@@ -108,6 +113,63 @@ class FastApiService
 
         // 3. Save result to database
         return $this->saveClusteringResult($resultPayload, $k);
+    }
+
+    /**
+     * Execute diminishing-returns ad spend forecasting via FastAPI or Python CLI fallback.
+     */
+    public function runForecasting(array $payload): array
+    {
+        if ($this->isHealthy()) {
+            try {
+                $response = Http::timeout(10)->post("{$this->baseUrl}/forecast", $payload);
+                if ($response->successful()) {
+                    $json = $response->json();
+                    if (is_array($json) && isset($json['primary_forecast'])) {
+                        $json['execution_source'] = 'fastapi';
+                        return $json;
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning("FastAPI /forecast HTTP request failed: " . $e->getMessage());
+            }
+        }
+
+        $json = $this->runForecastCli($payload);
+        $json['execution_source'] = 'python_cli';
+        return $json;
+    }
+
+    /**
+     * Execute forecast_cli.py directly using the configured Python binary and stdin payload.
+     */
+    protected function runForecastCli(array $payload): array
+    {
+        $pythonBin = base_path('ml_service/venv/bin/python');
+        if (!file_exists($pythonBin)) {
+            $pythonBin = 'python3';
+        }
+
+        $scriptPath = base_path('ml_service/forecast_cli.py');
+        $inputJson = json_encode($payload);
+
+        $process = new Process([$pythonBin, $scriptPath]);
+        $process->setInput($inputJson);
+        $process->setTimeout(30);
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            throw new \Exception("Eksekusi Forecasting Python gagal: " . ($process->getErrorOutput() ?: $process->getOutput()));
+        }
+
+        $output = $process->getOutput();
+        $json = json_decode($output, true);
+
+        if (!is_array($json) || !isset($json['primary_forecast'])) {
+            throw new \Exception("Format output Forecasting Python tidak valid: " . substr($output, 0, 200));
+        }
+
+        return $json;
     }
 
     /**
@@ -149,9 +211,11 @@ class FastApiService
         // Unmark previous latest
         ClusteringResult::where('is_latest', true)->update(['is_latest' => false]);
 
+        $actualK = (int) ($data['k'] ?? ($k > 0 ? $k : 2));
+
         $result = ClusteringResult::create([
             'run_at' => Carbon::now(),
-            'k_value' => $k,
+            'k_value' => $actualK,
             'features_used' => [
                 'spend', 'revenue', 'impressions', 'clicks', 'orders', 'ctr', 'cpc', 'cpr', 'roas'
             ],
@@ -160,8 +224,12 @@ class FastApiService
             'total_campaigns' => count($data['clusters'] ?? []),
             'clusters_summary' => $data['clusters_summary'] ?? [],
             'elbow_scores' => $data['elbow_scores'] ?? [],
+            'ml_recommendations' => [
+                'processing_time_ms' => $data['processing_time_ms'] ?? 0,
+                'k_auto_selected' => $data['k_auto_selected'] ?? false,
+            ],
             'is_latest' => true,
-            'notes' => 'K-Means Clustering dieksekusi dengan StandardScaler dan Scikit-learn',
+            'notes' => 'K-Means Clustering (StandardScaler & Scikit-learn) + 3-Layer Prescriptive Engine',
         ]);
 
         foreach ($data['clusters'] as $item) {

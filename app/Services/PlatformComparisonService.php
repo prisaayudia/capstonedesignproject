@@ -122,16 +122,8 @@ class PlatformComparisonService
         // Weekly breakdown (W1 to W4)
         $weeklyData = $this->getWeeklyTrend($startDate, $endDate, $platformCode, $campaignId, $search);
 
-        // Strategic summary text
         $topPlatform = collect($platformMetrics)->sortByDesc(fn($item) => $item['metrics']['roas'])->first();
-
-        if ($topPlatform && $topPlatform['metrics']['spend'] > 0) {
-            $topName = $topPlatform['platform']->name;
-            $topRoas = $topPlatform['metrics']['roas'];
-            $strategicSummary = "Platform {$topName} memimpin performa kampanye kuliner dengan ROAS {$topRoas}x dan efisiensi konversi tertinggi. Biaya akuisisi pesanan (CPR) terendah didominasi oleh kanal ini.";
-        } else {
-            $strategicSummary = "Belum ada data performa iklan pada periode ini. Silakan tambahkan data kampanye terlebih dahulu melalui menu Data Iklan.";
-        }
+        $strategicSummary = '';
 
         return [
             'platforms' => $platformMetrics,

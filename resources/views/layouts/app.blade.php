@@ -43,6 +43,11 @@
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        if (window.Chart) {
+            Chart.defaults.color = '#374151';
+        }
+    </script>
 
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
@@ -72,7 +77,55 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #C4A5A5;
         }
+
+        /* Hide native number input spinners */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #6B7280;
+            opacity: 1;
+        }
     </style>
+    <script>
+        window.parseFlexibleNum = function (val) {
+            if (val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+            let str = String(val).replace(/rp|idr|\s+/gi, '').trim();
+            if (!str || !/^-?[0-9.,]+$/.test(str) || !/\d/.test(str)) return 0;
+            const hasDot = str.includes('.');
+            const hasComma = str.includes(',');
+            if (hasDot && hasComma) {
+                str = str.lastIndexOf(',') > str.lastIndexOf('.')
+                    ? str.replace(/\./g, '').replace(',', '.')
+                    : str.replace(/,/g, '');
+            } else if (hasComma) {
+                const parts = str.split(',');
+                const intDigits = parts[0].replace(/^-/, '');
+                if (parts.length > 2 || (intDigits.length <= 3 && parts[1].length === 3 && Number(intDigits) >= 1)) {
+                    str = str.replace(/,/g, '');
+                } else {
+                    str = str.replace(',', '.');
+                }
+            } else if (hasDot) {
+                const parts = str.split('.');
+                const intDigits = parts[0].replace(/^-/, '');
+                if (parts.length > 2 || (intDigits.length <= 3 && parts[1].length === 3 && Number(intDigits) >= 1)) {
+                    str = str.replace(/\./g, '');
+                }
+            }
+            const n = Number(str);
+            return Number.isFinite(n) ? n : 0;
+        };
+    </script>
     @stack('styles')
 </head>
 
@@ -102,11 +155,11 @@
                     <div>
                         <span class="block text-lg font-bold tracking-tight text-white leading-tight">Pasta
                             Nafisa</span>
-                        <!-- <span class="block text-[10px] font-medium tracking-wider text-red-200 uppercase">Pusat Intelijen Iklan</span> -->
-                        <!-- <span class="block text-[8px] text-red-300/70 lowercase font-normal">(ads intelligencehub)</span> -->
+                        <!-- <span class="block text-[10px] font-medium tracking-wider text-red-100 uppercase">Pusat Intelijen Iklan</span> -->
+                        <!-- <span class="block text-[8px] text-red-100 lowercase font-normal">(ads intelligencehub)</span> -->
                     </div>
                 </a>
-                <button @click="sidebarOpen = false" class="lg:hidden text-white/70 hover:text-white p-1">
+                <button @click="sidebarOpen = false" class="lg:hidden text-white/90 hover:text-white p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -114,13 +167,13 @@
 
         <!-- Sidebar Navigation Menu -->
         <div class="flex-1 px-3 py-2 overflow-y-auto space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-red-300/70 px-3 py-1">Menu Utama</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-red-100 px-3 py-1">Menu Utama</div>
 
             <!-- 1. Dashboard -->
             <a href="{{ route('dashboard') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
                 <i
-                    class="fa-solid fa-chart-line w-5 text-center text-sm {{ request()->routeIs('dashboard') ? 'text-amber-300' : 'text-white/70' }}"></i>
+                    class="fa-solid fa-chart-line w-5 text-center text-sm {{ request()->routeIs('dashboard') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
                     <span class="block leading-tight">Dashboard</span>
                 </div>
@@ -128,9 +181,9 @@
 
             <!-- 2. Analisis Iklan -->
             <a href="{{ route('analytics.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('analytics.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('analytics.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
                 <i
-                    class="fa-solid fa-bullhorn w-5 text-center text-sm {{ request()->routeIs('analytics.*') ? 'text-amber-300' : 'text-white/70' }}"></i>
+                    class="fa-solid fa-bullhorn w-5 text-center text-sm {{ request()->routeIs('analytics.*') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
                     <span class="block leading-tight">Analisis Iklan</span>
                 </div>
@@ -138,9 +191,9 @@
 
             <!-- 3. Perbandingan Platform -->
             <a href="{{ route('platform-comparison.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('platform-comparison.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('platform-comparison.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
                 <i
-                    class="fa-solid fa-scale-balanced w-5 text-center text-sm {{ request()->routeIs('platform-comparison.*') ? 'text-amber-300' : 'text-white/70' }}"></i>
+                    class="fa-solid fa-scale-balanced w-5 text-center text-sm {{ request()->routeIs('platform-comparison.*') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
                     <span class="block leading-tight">Perbandingan Platform</span>
                 </div>
@@ -148,9 +201,9 @@
 
             <!-- 5. Data Iklan -->
             <a href="{{ route('ad-data.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('ad-data.index') || request()->routeIs('ad-data.edit') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('ad-data.index') || request()->routeIs('ad-data.edit') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
                 <i
-                    class="fa-solid fa-table-list w-5 text-center text-sm {{ request()->routeIs('ad-data.index') ? 'text-amber-300' : 'text-white/70' }}"></i>
+                    class="fa-solid fa-table-list w-5 text-center text-sm {{ request()->routeIs('ad-data.index') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
                     <span class="block leading-tight">Data Iklan</span>
                 </div>
@@ -158,19 +211,29 @@
 
             <!-- 6. Machine Learning / Klasterisasi -->
             <a href="{{ route('clustering.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('clustering.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('clustering.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
                 <i
-                    class="fa-solid fa-diagram-project w-5 text-center text-sm {{ request()->routeIs('clustering.*') ? 'text-amber-300' : 'text-white/70' }}"></i>
+                    class="fa-solid fa-diagram-project w-5 text-center text-sm {{ request()->routeIs('clustering.*') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
                     <span class="block leading-tight">Rekomendasi</span>
                 </div>
             </a>
 
+            <!-- 6b. Forecasting Biaya Iklan -->
+            <a href="{{ route('forecasting.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('forecasting.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
+                <i
+                    class="fa-solid fa-chart-area w-5 text-center text-sm {{ request()->routeIs('forecasting.*') ? 'text-amber-300' : 'text-white/90' }}"></i>
+                <div>
+                    <span class="block leading-tight">Forecasting</span>
+                </div>
+            </a>
+
             <!-- 7. Input Data Iklan -->
             <!-- <a href="{{ route('ad-data.create') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('ad-data.create') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('ad-data.create') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
                 <i
-                    class="fa-solid fa-circle-plus w-5 text-center text-sm {{ request()->routeIs('ad-data.create') ? 'text-amber-300' : 'text-white/70' }}"></i>
+                    class="fa-solid fa-circle-plus w-5 text-center text-sm {{ request()->routeIs('ad-data.create') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
                     <span class="block leading-tight">Tambah Data Iklan</span>
                 </div>
@@ -178,40 +241,50 @@
 
             <!-- 8. Laporan -->
             <a href="{{ route('reports.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('reports.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('reports.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
                 <i
-                    class="fa-solid fa-file-invoice w-5 text-center text-sm {{ request()->routeIs('reports.*') ? 'text-amber-300' : 'text-white/70' }}"></i>
+                    class="fa-solid fa-file-invoice w-5 text-center text-sm {{ request()->routeIs('reports.*') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
                     <span class="block leading-tight">Laporan</span>
                 </div>
             </a>
 
             <!-- <div class="pt-4 pb-1">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-red-300/70 px-3 py-1">Sistem & Akun
+                <div class="text-[10px] font-bold uppercase tracking-wider text-red-100 px-3 py-1">Sistem & Akun
                 </div>
             </div> -->
 
             <!-- Pengaturan -->
             <a href="{{ route('settings.index') }}"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('settings.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('settings.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
                 <i
-                    class="fa-solid fa-gear w-5 text-center text-sm {{ request()->routeIs('settings.*') ? 'text-amber-300' : 'text-white/70' }}"></i>
+                    class="fa-solid fa-gear w-5 text-center text-sm {{ request()->routeIs('settings.*') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
                     <span class="block leading-tight">Pengaturan</span>
                 </div>
             </a>
 
-            <!-- Bantuan -->
-            <!-- <a href="{{ route('reports.generate', ['type' => 'executive']) }}" target="_blank"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors">
-                <i class="fa-solid fa-circle-question w-5 text-center text-sm text-white/70"></i>
+            @if(auth()->user()?->isAdmin())
+            <!-- Kelola Akun Pengguna (Khusus Admin Keuangan) -->
+            <a href="{{ route('users.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('users.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
+                <i
+                    class="fa-solid fa-users-gear w-5 text-center text-sm {{ request()->routeIs('users.*') ? 'text-amber-300' : 'text-white/90' }}"></i>
                 <div>
-                    <span class="block leading-tight">Bantuan & Panduan</span>
-                    <span
-                        class="block text-[9px] text-red-200/70 lowercase font-normal italic leading-none mt-0.5">(help
-                        & guide)</span>
+                    <span class="block leading-tight">Kelola Pengguna</span>
                 </div>
-            </a> -->
+            </a>
+            @endif
+
+            <!-- Panduan & Edukasi Sistem -->
+            <a href="{{ route('guide.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('guide.*') ? 'bg-white/20 text-white font-semibold shadow-sm' : 'text-white/95 hover:bg-white/10 hover:text-white' }}">
+                <i
+                    class="fa-solid fa-book-open-reader w-5 text-center text-sm {{ request()->routeIs('guide.*') ? 'text-amber-300' : 'text-white/90' }}"></i>
+                <div>
+                    <span class="block leading-tight">Panduan</span>
+                </div>
+            </a>
         </div>
 
         <!-- Sidebar Bottom / User Profile & Logout -->
@@ -227,8 +300,8 @@
                         <div class="text-xs font-semibold text-white truncate">
                             {{ auth()->user()->name ?? 'Nafisa Admin' }}
                         </div>
-                        <div class="text-[10px] text-red-200/80 truncate">
-                            {{ auth()->user()->role ?? 'Manajer Marketing' }}
+                        <div class="text-[10px] text-red-100 truncate">
+                            {{ auth()->user()?->roleLabel() ?? 'Admin Keuangan' }}
                         </div>
                     </div>
                 </div>
@@ -237,7 +310,7 @@
                 <form method="POST" action="{{ route('logout') }}" class="m-0">
                     @csrf
                     <button type="submit" title="Keluar dari sistem"
-                        class="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+                        class="p-2 text-white/90 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
                         <i class="fa-solid fa-right-from-bracket"></i>
                     </button>
                 </form>

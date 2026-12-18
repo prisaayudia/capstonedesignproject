@@ -1,570 +1,559 @@
 @extends('layouts.app')
 
-@section('title', 'Data Mining & Klasterisasi K-Means')
-@section('header-title', 'Klasterisasi Kampanye Iklan K-Means')
+@section('title', 'Rekomendasi & Klasterisasi Iklan')
+@section('header-title', 'Rekomendasi Cerdas & Klasterisasi Kampanye')
 
 @section('breadcrumbs')
-    <span class="text-gray-400">/</span>
-    <span class="text-gray-700">Data Mining & Klasterisasi</span>
+    <span class="text-gray-700">/</span>
+    <span class="text-gray-700">Rekomendasi</span>
 @endsection
 
 @section('header-actions')
-    <!-- K Selector Form -->
-    <form method="GET" action="{{ route('clustering.index') }}" class="flex items-center gap-2">
-        <select name="k" onchange="this.form.submit()"
-            class="bg-white border border-gray-200 text-xs font-bold rounded-xl px-3 py-2 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#741C25] shadow-xs">
-            <option value="2" {{ $k == 2 ? 'selected' : '' }}>K = 2 Klaster</option>
-            <option value="3" {{ $k == 3 ? 'selected' : '' }}>K = 3 (Klaster Optimal)</option>
-            <option value="4" {{ $k == 4 ? 'selected' : '' }}>K = 4 Klaster</option>
-            <option value="5" {{ $k == 5 ? 'selected' : '' }}>K = 5 Klaster</option>
-        </select>
-    </form>
-
-    <!-- Run Clustering Button -->
-    <form method="POST" action="{{ route('clustering.run') }}">
-        @csrf
-        <input type="hidden" name="k" value="{{ $k }}">
-        <button type="submit"
-            class="px-3.5 py-2 bg-[#741C25] hover:bg-[#58141B] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition-colors">
-            <i class="fa-solid fa-arrows-rotate"></i>
-            <span>Jalankan Algoritma</span>
-        </button>
-    </form>
+    <div class="flex items-center gap-2">
+        @if($latestResult)
+            <a href="{{ route('clustering.export') }}"
+                class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-file-csv text-emerald-600"></i>
+                <span>Ekspor CSV</span>
+            </a>
+        @endif
+    </div>
 @endsection
 
 @section('content')
-    <!-- TOP STATUS / BANNER -->
+    <!-- TOP HEADER BANNER -->
     <div class="bg-white rounded-2xl p-5 border border-[#F2E4E4] shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
+            <div class="max-w-3xl">
                 <div class="flex flex-wrap items-center gap-2 mb-1.5 text-xs">
                     <span
-                        class="px-2.5 py-0.5 rounded-full font-bold bg-purple-100 text-purple-800 text-[10px] flex items-center gap-1">
-                        <i class="fa-solid fa-microchip"></i> Scikit-Learn Engine
+                        class="px-2.5 py-0.5 rounded-full font-bold bg-[#741C25] text-white text-[10px] uppercase tracking-wider flex items-center gap-1">
+                        <i class="fa-solid fa-layer-group"></i> Arsitektur 3 Lapisan
                     </span>
-                    <span class="text-gray-400">&bull;</span>
-                    <span class="text-xs text-gray-500">
-                        Status Layanan Python:
-                        @if($fastApiOnline)
-                            <strong class="text-emerald-700">FastAPI Online (Port 8000)</strong>
-                        @else
-                            <strong class="text-blue-700">CLI Python venv Aktif</strong>
-                        @endif
-                    </span>
-                    <span class="text-gray-400">&bull;</span>
-                    <span class="text-xs text-gray-500">Inersia (inertia): <strong>{{ $latestResult->inertia ?? '-' }}</strong></span>
-                </div>
-                <h2 class="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">
-                    Klasterisasi Kampanye Iklan K-Means
-                </h2>
-                <div class="text-[9px] text-gray-400 font-normal italic lowercase mb-1">(k-means machine learning clustering)</div>
-                <p class="text-xs text-gray-600 mt-1 max-w-3xl leading-relaxed">
-                    Algoritma mempartisi seluruh kampanye aktif multi-channel (ShopeeFood, GoFood, GrabFood) milik Pasta
-                    Nafisa ke dalam {{ $k }} segmen performa presisi menggunakan <strong>StandardScaler</strong> dan
-                    <strong>K-Means</strong> berdasarkan variabel efisiensi biaya per pesanan (CPR) dan imbal hasil belanja iklan
-                    (ROAS).
-                </p>
-            </div>
-
-            <!-- Metrics badges -->
-            <div class="flex items-center gap-3 shrink-0">
-                <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 text-center">
-                    <div class="text-[10px] text-gray-500 uppercase font-bold">Total Kampanye</div>
-                    <div class="text-[9px] text-gray-400 font-normal italic lowercase">(total campaigns)</div>
-                    <div class="text-xl font-black text-gray-900 mt-0.5">{{ $latestResult->total_campaigns ?? $campaignCount }}
-                    </div>
-                </div>
-                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-center">
-                    <div class="text-[10px] text-emerald-800 uppercase font-bold">Skor Silhouette</div>
-                    <div class="text-[9px] text-emerald-700/70 font-normal italic lowercase">(silhouette score)</div>
-                    <div class="text-xl font-black text-emerald-700 mt-0.5">{{ $latestResult->silhouette_score ?? '-' }}</div>
-                    <div class="text-[10px] font-bold text-emerald-600">
-                        {{ $latestResult ? 'Pemisahan Baik' : 'Belum Dianalisis' }}</div>
-                </div>
-                <div class="p-3 bg-red-50 rounded-xl border border-red-200 text-center">
-                    <div class="text-[10px] text-red-800 uppercase font-bold">Target Model</div>
-                    <div class="text-[9px] text-red-700/70 font-normal italic lowercase">(benchmark)</div>
-                    <div class="text-xl font-black text-[#741C25] mt-0.5">ROAS > 4.0x</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- CLUSTER SUMMARY CARDS -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        @php
-            $summaries = $latestResult->clusters_summary ?? [];
-            $clusterThemes = [
-                0 => ['border' => 'border-emerald-200', 'badge' => 'bg-emerald-100 text-emerald-800', 'textColor' => 'text-emerald-700', 'icon' => 'fa-crown'],
-                1 => ['border' => 'border-amber-200', 'badge' => 'bg-amber-100 text-amber-800', 'textColor' => 'text-amber-700', 'icon' => 'fa-bolt'],
-                2 => ['border' => 'border-red-200', 'badge' => 'bg-red-100 text-red-800', 'textColor' => 'text-red-700', 'icon' => 'fa-triangle-exclamation'],
-                3 => ['border' => 'border-purple-200', 'badge' => 'bg-purple-100 text-purple-800', 'textColor' => 'text-purple-700', 'icon' => 'fa-layer-group'],
-                4 => ['border' => 'border-blue-200', 'badge' => 'bg-blue-100 text-blue-800', 'textColor' => 'text-blue-700', 'icon' => 'fa-chart-pie'],
-            ];
-        @endphp
-
-        @forelse($summaries as $idx => $cSum)
-            @php
-                $theme = $clusterThemes[$idx] ?? $clusterThemes[1];
-            @endphp
-            <div
-                class="bg-white rounded-2xl p-5 border {{ $theme['border'] }} shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-                <div>
-                    <!-- Header -->
-                    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center text-xs">
-                                <i class="fa-solid {{ $theme['icon'] }}"></i>
-                            </span>
-                            <h3 class="text-xs font-bold text-gray-900">{{ $cSum['cluster_name'] }}</h3>
-                        </div>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $theme['badge'] }}">
-                            {{ $cSum['percent_count'] }}% Porsi
+                    <span class="text-gray-700">&bull;</span>
+                    <span class="text-gray-600 font-semibold">KPI &amp; Aturan + K-Means + Narasi</span>
+                    @if($businessParam)
+                        <span class="text-gray-700">&bull;</span>
+                        <span class="text-[11px] text-gray-700">
+                            Komisi {{ number_format($businessParam->commission_rate * 100, 0) }}% &bull;
+                            HPP {{ number_format($businessParam->hpp_rate * 100, 0) }}% &bull;
+                            ROAS Impas: <strong
+                                class="text-[#741C25]">{{ number_format($businessParam->roas_breakeven, 2) }}x</strong>
                         </span>
-                    </div>
-
-                    <div class="text-2xl font-black text-gray-900 mb-2">
-                        {{ $cSum['count'] }} <span class="text-xs font-normal text-gray-500">Kampanye Iklan</span>
-                    </div>
-
-                    <!-- Key metrics -->
-                    <div class="grid grid-cols-2 gap-2 p-3 bg-gray-50/80 rounded-xl text-xs mb-3">
-                        <div>
-                            <div class="text-[10px] text-gray-500">Rata-rata ROAS</div>
-                            <div class="text-base font-extrabold {{ $theme['textColor'] }}">{{ $cSum['avg_roas'] }}x</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] text-gray-500">Rata-rata CPR</div>
-                            <div class="text-base font-extrabold text-gray-800">Rp
-                                {{ number_format($cSum['avg_cpr'], 0, ',', '.') }}</div>
-                        </div>
-                    </div>
-
-                    <p class="text-[11px] text-gray-600 leading-relaxed">
-                        {{ $cSum['strategy_text'] ?? 'Karakteristik kampanye berdasarkan efisiensi rasio belanja iklan dan omzet.' }}
-                    </p>
+                    @endif
                 </div>
-
-                <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Total Spend:</span>
-                    <span
-                        class="font-bold text-gray-900">{{ \App\Services\KpiService::formatRupiah($cSum['total_spend']) }}</span>
-                </div>
-            </div>
-        @empty
-            <div class="col-span-3 p-8 text-center bg-white rounded-2xl border border-gray-200 text-gray-400">
-                Belum ada hasil klasterisasi. Klik tombol "Jalankan Algoritma" untuk mengeksekusi K-Means.
-            </div>
-        @endforelse
-    </div>
-
-    <!-- CHARTS ROW: Scatter Plot CPR vs ROAS (Left) & Distribusi Klaster Donut (Right) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        <!-- Scatter Plot: CPR vs ROAS -->
-        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-[#F2E4E4] shadow-xs">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="text-base font-bold text-gray-900 tracking-tight">Sebaran Klaster: CPR vs ROAS</h3>
-                    <p class="text-xs text-gray-500">K-Means Scatter Plot (Sumbu X: Biaya Per Hasil / CPR, Sumbu Y: Return
-                        on Ad Spend / ROAS)</p>
-                </div>
-                <div class="flex items-center gap-3 text-xs font-bold">
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        High</span>
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                        Medium</span>
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-                        Low</span>
-                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">Klasterisasi Kampanye Iklan K-Means &amp; Mesin Rekomendasi</h2>
             </div>
 
-            <div class="relative h-72 w-full">
-                <canvas id="scatterClusterChart"></canvas>
-            </div>
-
-            <div class="mt-3 flex items-center justify-between text-[11px] text-gray-500">
-                <span class="flex items-center gap-1.5 text-emerald-700 font-semibold">
-                    <i class="fa-solid fa-circle-check"></i> Korelasi Negatif: CPR rendah berkorelasi kuat dengan ROAS
-                    tinggi pada Pasta Nafisa.
-                </span>
-                <span>Formula Euclidean Distance Normalisasi Z-Score</span>
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="px-3.5 py-2.5 bg-red-50/70 rounded-xl border border-red-100 text-center">
+                    <div class="text-[10px] text-gray-700 font-bold uppercase">Skor Kesehatan Rata-rata</div>
+                    <div class="text-xl font-black text-[#741C25]">{{ $avgHealthScore }}<span
+                            class="text-xs font-semibold text-gray-700">/100</span></div>
+                </div>
+                <div class="px-3.5 py-2.5 bg-gray-50 rounded-xl border border-gray-200 text-center">
+                    <div class="text-[10px] text-gray-700 font-bold uppercase">Platform Aktif</div>
+                    <div class="text-xl font-black text-gray-900">{{ $recommendations->count() }}</div>
+                </div>
             </div>
         </div>
+    </div>
 
-        <!-- Distribusi Klaster (Donut Chart) -->
-        <div class="bg-white rounded-2xl p-5 border border-[#F2E4E4] shadow-xs flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between mb-3">
+    <!-- 1. BILAH FILTER & TOMBOL HITUNG ULANG -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#F2E4E4] shadow-xs">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <!-- Form Filter Tampilan -->
+            <form method="GET" action="{{ route('clustering.index') }}"
+                class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                <div class="lg:col-span-4">
+                    <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <i class="fa-regular fa-calendar text-[#741C25] mr-1"></i> Periode Data
+                    </label>
+                    <select name="period"
+                        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 font-medium focus:ring-1 focus:ring-[#741C25] focus:border-[#741C25]">
+                        <option value="all" {{ $preset === 'all' ? 'selected' : '' }}>Semua Periode (All-Time)</option>
+                        <option value="this_month" {{ $preset === 'this_month' ? 'selected' : '' }}>Bulan Ini</option>
+                        <option value="last_month" {{ $preset === 'last_month' ? 'selected' : '' }}>Bulan Lalu</option>
+                        <option value="30d" {{ $preset === '30d' ? 'selected' : '' }}>30 Hari Terakhir</option>
+                        <option value="7d" {{ $preset === '7d' ? 'selected' : '' }}>7 Hari Terakhir</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-store text-[#741C25] mr-1"></i> Platform
+                    </label>
+                    <select name="platform"
+                        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 font-medium focus:ring-1 focus:ring-[#741C25] focus:border-[#741C25]">
+                        <option value="all" {{ $platformCode === 'all' ? 'selected' : '' }}>Semua Platform</option>
+                        @foreach($platforms as $p)
+                            <option value="{{ $p->code }}" {{ $platformCode === $p->code ? 'selected' : '' }}>{{ $p->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-magnifying-glass text-[#741C25] mr-1"></i> Cari Kampanye
+                    </label>
+                    <input type="text" name="search" value="{{ $search }}" placeholder="Nama / kode..."
+                        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:ring-1 focus:ring-[#741C25] focus:border-[#741C25]">
+                </div>
+
+                <div class="lg:col-span-2 flex gap-1.5">
+                    <button type="submit"
+                        class="w-full px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition-colors cursor-pointer">
+                        Filter
+                    </button>
+                </div>
+            </form>
+
+            <!-- Form Hitung Ulang -->
+            <form method="POST" action="{{ route('clustering.run') }}" class="lg:col-span-3 flex items-end gap-2">
+                @csrf
+                <input type="hidden" name="period" value="{{ $preset }}">
+                <input type="hidden" name="platform" value="{{ $platformCode }}">
+                <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5">Klaster
+                        (K)</label>
+                    <select name="k"
+                        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 font-medium focus:ring-1 focus:ring-[#741C25] focus:border-[#741C25]">
+                        <option value="0" {{ (int) $k === 0 ? 'selected' : '' }}>Otomatis (Silhouette)</option>
+                        <option value="2" {{ (int) $k === 2 ? 'selected' : '' }}>K = 2</option>
+                        <option value="3" {{ (int) $k === 3 ? 'selected' : '' }}>K = 3</option>
+                        <option value="4" {{ (int) $k === 4 ? 'selected' : '' }}>K = 4</option>
+                        <option value="5" {{ (int) $k === 5 ? 'selected' : '' }}>K = 5</option>
+                    </select>
+                </div>
+                <button type="submit"
+                    class="px-4 py-2 bg-[#741C25] hover:bg-[#58141B] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Hitung Ulang</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if(!$latestResult && $recommendations->isEmpty())
+        <div class="bg-white rounded-2xl p-10 border border-[#F2E4E4] text-center shadow-xs">
+            <div class="w-16 h-16 bg-red-50 text-[#741C25] rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <h3 class="text-base font-bold text-gray-900 mb-1">Belum ada hasil klasterisasi &amp; rekomendasi</h3>
+            <p class="text-xs text-gray-700 max-w-md mx-auto mb-4">
+                Tambahkan minimal 2 data kampanye iklan pada menu Data Iklan, lalu klik tombol <strong>Hitung Ulang</strong>
+                untuk menjalankan mesin KPI, K-Means, dan aturan keputusan.
+            </p>
+            <a href="{{ route('ad-data.create') }}"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-[#741C25] text-white rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-plus"></i> Tambah Data Iklan
+            </a>
+        </div>
+    @else
+
+        <!-- 2. KARTU RINGKASAN STATUS REKOMENDASI -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            @php
+                $summaryCards = [
+                    ['label' => 'Skala', 'count' => $statusCounts['Skala'] ?? 0, 'bg' => 'bg-emerald-50/70', 'border' => 'border-emerald-200', 'text' => 'text-emerald-700', 'icon' => 'fa-arrow-trend-up'],
+                    ['label' => 'Pertahankan', 'count' => $statusCounts['Pertahankan'] ?? 0, 'bg' => 'bg-blue-50/70', 'border' => 'border-blue-200', 'text' => 'text-blue-700', 'icon' => 'fa-shield-halved'],
+                    ['label' => 'Optimasi', 'count' => $statusCounts['Optimasi'] ?? 0, 'bg' => 'bg-amber-50/70', 'border' => 'border-amber-200', 'text' => 'text-amber-700', 'icon' => 'fa-sliders'],
+                    ['label' => 'Evaluasi', 'count' => $statusCounts['Evaluasi'] ?? 0, 'bg' => 'bg-orange-50/70', 'border' => 'border-orange-200', 'text' => 'text-orange-700', 'icon' => 'fa-triangle-exclamation'],
+                    ['label' => 'Hentikan', 'count' => $statusCounts['Hentikan'] ?? 0, 'bg' => 'bg-rose-50/70', 'border' => 'border-rose-200', 'text' => 'text-rose-700', 'icon' => 'fa-ban'],
+                    ['label' => 'Data Belum Cukup', 'count' => $statusCounts['Data Belum Cukup'] ?? 0, 'bg' => 'bg-gray-50', 'border' => 'border-gray-200', 'text' => 'text-gray-600', 'icon' => 'fa-circle-info'],
+                ];
+            @endphp
+            @foreach($summaryCards as $sc)
+                <div
+                    class="{{ $sc['bg'] }} rounded-2xl p-3.5 border {{ $sc['border'] }} shadow-xs flex items-center justify-between">
                     <div>
-                        <h3 class="text-base font-bold text-gray-900 tracking-tight">Distribusi Klaster</h3>
-                        <p class="text-xs text-gray-500">Pangsa total belanja iklan per segmen</p>
+                        <div class="text-[11px] font-bold {{ $sc['text'] }} uppercase tracking-wider">{{ $sc['label'] }}</div>
+                        <div class="text-xl font-black text-gray-900 mt-0.5">{{ $sc['count'] }}</div>
                     </div>
-                    <span
-                        class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">{{ $latestResult->total_campaigns ?? $campaignCount }}
-                        Kampanye</span>
+                    <i class="fa-solid {{ $sc['icon'] }} {{ $sc['text'] }} text-lg opacity-90"></i>
                 </div>
+            @endforeach
+        </div>
 
-                <div class="relative h-48 w-full flex items-center justify-center">
-                    <canvas id="clusterDonutChart"></canvas>
+        <!-- 3. DAFTAR REKOMENDASI BERBASIS PRIORITAS -->
+        <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900 tracking-tight">Daftar Rekomendasi Per Platform (Berdasarkan
+                        Data Iklan)</h3>
+                    <p class="text-xs text-gray-700">Diurutkan dari prioritas tertinggi dan skor kesehatan platform (0–100)</p>
                 </div>
+                <span class="text-[11px] text-gray-700">
+                    Periode aktif: <strong>{{ $range['label'] }}</strong>
+                </span>
+            </div>
 
-                <!-- Spend distribution summary -->
-                <div class="space-y-2 mt-4 text-xs">
-                    @foreach($summaries as $idx => $cSum)
-                        @php
-                            $dotColor = $idx == 0 ? '#10B981' : ($idx == 1 ? '#F59E0B' : '#EF4444');
-                        @endphp
-                        <div class="flex items-center justify-between p-2 rounded-xl bg-gray-50">
-                            <span class="flex items-center gap-2 font-semibold text-gray-700">
-                                <span class="w-2 h-2 rounded-full" style="background-color: {{ $dotColor }}"></span>
-                                {{ $cSum['cluster_name'] }}
-                            </span>
-                            <div class="text-right">
-                                <span
-                                    class="font-bold text-gray-900">{{ \App\Services\KpiService::formatRupiah($cSum['total_spend'], true) }}</span>
-                                <span class="text-[10px] text-gray-400">({{ $cSum['spend_percentage'] ?? 0 }}%)</span>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                @foreach($recommendations as $rec)
+                    @php
+                        $ev = $rec->kpi_evidence ?? [];
+                        $statusStyles = [
+                            'Skala' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                            'Pertahankan' => 'bg-blue-100 text-blue-800 border-blue-200',
+                            'Optimasi' => 'bg-amber-100 text-amber-800 border-amber-200',
+                            'Evaluasi' => 'bg-orange-100 text-orange-800 border-orange-200',
+                            'Hentikan' => 'bg-rose-100 text-rose-800 border-rose-200',
+                            'Data Belum Cukup' => 'bg-gray-100 text-gray-700 border-gray-200',
+                        ];
+                        $priorityStyles = [
+                            'Tinggi' => 'bg-red-50 text-red-700 border-red-200',
+                            'Sedang' => 'bg-amber-50 text-amber-700 border-amber-200',
+                            'Rendah' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            'Info' => 'bg-gray-100 text-gray-600 border-gray-200',
+                        ];
+                        $scoreColor = $rec->health_score >= 70 ? 'text-emerald-600' : ($rec->health_score >= 45 ? 'text-amber-600' : 'text-rose-600');
+                    @endphp
+
+                    <div
+                        class="bg-white rounded-2xl p-5 border border-[#F2E4E4] shadow-xs flex flex-col justify-between gap-4 hover:border-[#741C25]/40 transition-all">
+                        <div>
+                            <!-- Header: Campaign, Platform, Status, Score -->
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        <span
+                                            class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $statusStyles[$rec->status] ?? 'bg-gray-100 text-gray-700' }}">
+                                            {{ $rec->status }}
+                                        </span>
+                                        <span
+                                            class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $priorityStyles[$rec->priority] ?? 'bg-gray-100 text-gray-600' }}">
+                                            Prioritas: {{ $rec->priority }}
+                                        </span>
+                                        <span
+                                            class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                                            Klaster: {{ $rec->cluster_name ?? '-' }}
+                                        </span>
+                                        @if(!empty($ev['is_anomaly']))
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white"
+                                                title="Terdeteksi lonjakan spend/ROAS tidak biasa (Z-score > 2)">
+                                                <i class="fa-solid fa-bolt"></i> Anomali
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <h4 class="text-sm font-extrabold text-gray-900">{{ $rec->platform->name ?? 'Platform' }}</h4>
+                                    <div class="text-[11px] text-gray-700">
+                                        {{ $ev['campaigns_count'] ?? 1 }} Kampanye
+                                        ({{ implode(', ', array_slice($ev['campaign_names'] ?? [], 0, 2)) }}{{ count($ev['campaign_names'] ?? []) > 2 ? ', +' . (count($ev['campaign_names']) - 2) . ' lainnya' : '' }})
+                                        &bull; Keyakinan: <strong>{{ $rec->confidence }}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="text-right shrink-0 bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-100">
+                                    <div class="text-[10px] text-gray-700 font-bold uppercase">Skor</div>
+                                    <div class="text-lg font-black {{ $scoreColor }}">{{ $rec->health_score }}<span
+                                            class="text-[10px] text-gray-700 font-normal">/100</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Bukti KPI -->
+                            <div
+                                class="grid grid-cols-3 sm:grid-cols-5 gap-2 p-2.5 bg-gray-50/80 rounded-xl border border-gray-100 text-center mb-3">
+                                <div>
+                                    <div class="text-[9px] text-gray-700 uppercase font-bold">ROAS / Impas</div>
+                                    <div class="text-xs font-extrabold text-gray-900">{{ number_format($ev['roas'] ?? 0, 2) }}x
+                                        <span class="text-[10px] text-gray-700 font-normal">/
+                                            {{ number_format($ev['roas_breakeven'] ?? 2.22, 2) }}x</span></div>
+                                </div>
+                                <div>
+                                    <div class="text-[9px] text-gray-700 uppercase font-bold">ROI Iklan</div>
+                                    <div
+                                        class="text-xs font-extrabold {{ ($ev['roi'] ?? 0) >= 0 ? 'text-emerald-700' : 'text-rose-600' }}">
+                                        {{ number_format($ev['roi'] ?? 0, 1) }}%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[9px] text-gray-700 uppercase font-bold">CPA</div>
+                                    <div class="text-xs font-bold text-gray-800">Rp
+                                        {{ number_format($ev['cpa'] ?? 0, 0, ',', '.') }}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[9px] text-gray-700 uppercase font-bold">CTR / CVR</div>
+                                    <div class="text-xs font-bold text-gray-800">{{ number_format($ev['ctr'] ?? 0, 1) }}% /
+                                        {{ number_format($ev['cvr'] ?? 0, 1) }}%</div>
+                                </div>
+                                <div class="col-span-2 sm:col-span-1">
+                                    <div class="text-[9px] text-gray-700 uppercase font-bold">Tren 7hr</div>
+                                    <div
+                                        class="text-xs font-bold {{ ($ev['trend_pct'] ?? 0) > 0 ? 'text-emerald-600' : (($ev['trend_pct'] ?? 0) < 0 ? 'text-rose-600' : 'text-gray-600') }}">
+                                        {{ $ev['trend_label'] ?? 'Stabil' }}
+                                        ({{ ($ev['trend_pct'] ?? 0) >= 0 ? '+' : '' }}{{ number_format($ev['trend_pct'] ?? 0, 1) }}%)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Narasi AI / Template & Aksi -->
+                            <div class="p-3 rounded-xl bg-[#FFF9F9] border border-[#F2E4E4] text-xs text-gray-700 leading-relaxed">
+                                <div class="font-bold text-[#741C25] mb-1 flex items-center justify-between">
+                                    <span><i class="fa-solid fa-bullseye mr-1"></i> Aksi: {{ $rec->action_title }}</span>
+                                    <span
+                                        class="text-[10px] font-normal text-gray-700">({{ $rec->narrative_source === 'llm' ? 'Narasi AI' : 'Template Terverifikasi' }})</span>
+                                </div>
+                                <p>{{ $rec->narrative }}</p>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-            </div>
 
-            <div class="mt-4 pt-3 border-t border-gray-100 text-[10px] text-gray-400 text-center">
-                Pembaruan Model: Otomatis Setiap 24 Jam via Machine Learning Pipeline
-            </div>
-        </div>
-    </div>
-
-    <!-- REKOMENDASI OTOMATIS KLASTER (AI Prescriptive Engine) -->
-    <div class="bg-white rounded-2xl p-5 border border-[#F2E4E4] shadow-xs">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <h3 class="text-base font-bold text-gray-900 tracking-tight flex items-center gap-2">
-                    <i class="fa-solid fa-wand-magic-sparkles text-[#741C25]"></i>
-                    Rekomendasi Otomatis Klaster (AI Prescriptive Engine)
-                </h3>
-                <p class="text-xs text-gray-500">Tindakan optimal berbasis data klaster untuk memaksimalkan ROI Pasta Nafisa
-                    bulan ini</p>
-            </div>
-            <span
-                class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                Estimasi Efisiensi: +21.5% Laba
-            </span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- 1. Scale Up Klaster High -->
-            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between">
-                <div>
-                    <div class="text-xs font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrow-trend-up"></i> Rekomendasi 1: Skala Anggaran
+                        <!-- Footer: Detail Modal Trigger -->
+                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <button type="button" onclick="openDetailModal({{ $rec->id }})"
+                                class="text-xs font-bold text-[#741C25] hover:text-[#58141B] inline-flex items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <span>Lihat Detail Tren &amp; Rumus</span>
+                            </button>
+                        </div>
                     </div>
-                    <h4 class="text-xs font-bold text-gray-900 mb-1">Scale-Up Kampanye Klaster High</h4>
-                    <p class="text-[11px] text-gray-600 leading-relaxed">
-                        Tingkatkan alokasi bujet harian rata-rata <strong>+25%</strong> pada kampanye bundling malam hari
-                        (ShopeeFood & GoFood) karena margin ROAS > 5.0x masih belum mengalami kejenuhan frekuensi
-                        (saturation).
-                    </p>
-                </div>
-                <div class="mt-4 pt-3 border-t border-emerald-200/60 flex items-center justify-between">
-                    <span class="text-xs font-bold text-emerald-700">+Rp 14.500.000 Potensi Omzet</span>
-                    <a href="{{ route('ad-data.index') }}"
-                        class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors">
-                        Terapkan
-                    </a>
-                </div>
+                @endforeach
             </div>
+        </div>
 
-            <!-- 2. Optimasi Klaster Medium -->
-            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 flex flex-col justify-between">
-                <div>
-                    <div class="text-xs font-bold text-amber-800 mb-1 flex items-center gap-1.5">
-                        <i class="fa-solid fa-sliders"></i> Rekomendasi 2: Penajaman Aset
+        <!-- 4. VISUALISASI KLASTER & INFO K / SILHOUETTE / WAKTU PROSES -->
+        @if($latestResult)
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Scatter Plot ROAS vs CPA -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-[#F2E4E4] shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-gray-900 tracking-tight">Peta Klaster: ROAS vs CPA (Cost per Order)
+                            </h3>
+                            <p class="text-xs text-gray-700">Label klaster ditentukan dari posisi centroid (Bintang, Potensial,
+                                Boros, Tidak Aktif)</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                            <span class="px-2.5 py-1 bg-gray-100 rounded-lg font-bold text-gray-700">K =
+                                {{ $latestResult->k_value }}</span>
+                            <span class="px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg font-bold text-emerald-700">
+                                Silhouette: {{ number_format($latestResult->silhouette_score, 3) }}
+                            </span>
+                            <span class="px-2.5 py-1 bg-blue-50 border border-blue-200 rounded-lg font-bold text-blue-700">
+                                Proses:
+                                {{ number_format(($latestResult->ml_recommendations['total_pipeline_ms'] ?? ($latestResult->ml_recommendations['processing_time_ms'] ?? 0)) / 1000, 2) }}
+                                dtk
+                            </span>
+                        </div>
                     </div>
-                    <h4 class="text-xs font-bold text-gray-900 mb-1">Optimasi Kampanye Klaster Medium</h4>
-                    <p class="text-[11px] text-gray-600 leading-relaxed">
-                        Perbarui visual materi menu ala carte (Carbonara & Aglio Olio) dan tambahkan kata kunci promo jam
-                        makan siang ("Lunch Box Hemat") agar CPR turun ke bawah Rp 9.000.
-                    </p>
-                </div>
-                <div class="mt-4 pt-3 border-t border-amber-200/60 flex items-center justify-between">
-                    <span class="text-xs font-bold text-amber-800">Target ROAS: Naik ke 4.5x</span>
-                    <a href="{{ route('ad-data.index') }}"
-                        class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition-colors">
-                        Jadwalkan A/B
-                    </a>
-                </div>
-            </div>
-
-            <!-- 3. Pangkas Pemborosan Klaster Low -->
-            <div class="p-4 rounded-xl border border-red-200 bg-red-50/40 flex flex-col justify-between">
-                <div>
-                    <div class="text-xs font-bold text-red-800 mb-1 flex items-center gap-1.5">
-                        <i class="fa-solid fa-ban"></i> Rekomendasi 3: Pangkas Pemborosan
+                    <div class="relative h-72 w-full">
+                        <canvas id="clusterScatterChart"></canvas>
                     </div>
-                    <h4 class="text-xs font-bold text-gray-900 mb-1">Hentikan Kampanye Klaster Low</h4>
-                    <p class="text-[11px] text-gray-600 leading-relaxed">
-                        Hentikan atau evaluasi materi iklan broad reach tanpa targeting menu spesifik di GrabFood. Alihkan
-                        anggaran ke kampanye Klaster High untuk mencegah budget bleeding.
-                    </p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-red-200/60 flex items-center justify-between">
-                    <span class="text-xs font-bold text-red-700">Hemat Rp 5.200.000 / bln</span>
-                    <a href="{{ route('ad-data.index') }}"
-                        class="px-3 py-1 bg-[#741C25] hover:bg-[#58141B] text-white rounded-lg text-xs font-bold transition-colors">
-                        Tinjau Iklan
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- RINCIAN KARAKTERISTIK KAMPANYE TIAP KLASTER (Table) -->
-    <div class="bg-white rounded-2xl border border-[#F2E4E4] shadow-xs overflow-hidden">
-        <div class="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h3 class="text-base font-bold text-gray-900 tracking-tight">Rincian Karakteristik Kampanye Tiap Klaster
-                </h3>
-                <p class="text-xs text-gray-500">Eksplorasi atribut kampanye, platform, pemberdayaan, dan konvergensi model
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <!-- Filter by Cluster -->
-                <form method="GET" action="{{ route('clustering.index') }}" class="flex items-center gap-2">
-                    <input type="hidden" name="k" value="{{ $k }}">
-                    <div class="inline-flex p-1 bg-gray-100 rounded-xl text-xs font-medium">
-                        <a href="{{ route('clustering.index', ['k' => $k, 'cluster_filter' => 'all']) }}"
-                            class="px-2.5 py-1 rounded-lg {{ $clusterFilter === 'all' ? 'bg-white font-bold text-gray-900 shadow-xs' : 'text-gray-600' }}">
-                            Semua ({{ $latestResult->total_campaigns ?? 64 }})
-                        </a>
-                        <a href="{{ route('clustering.index', ['k' => $k, 'cluster_filter' => '0']) }}"
-                            class="px-2.5 py-1 rounded-lg {{ $clusterFilter === '0' ? 'bg-white font-bold text-emerald-700 shadow-xs' : 'text-gray-600' }}">
-                            Klaster 1 (High)
-                        </a>
-                        <a href="{{ route('clustering.index', ['k' => $k, 'cluster_filter' => '1']) }}"
-                            class="px-2.5 py-1 rounded-lg {{ $clusterFilter === '1' ? 'bg-white font-bold text-amber-700 shadow-xs' : 'text-gray-600' }}">
-                            Klaster 2 (Med)
-                        </a>
-                        <a href="{{ route('clustering.index', ['k' => $k, 'cluster_filter' => '2']) }}"
-                            class="px-2.5 py-1 rounded-lg {{ $clusterFilter === '2' ? 'bg-white font-bold text-red-700 shadow-xs' : 'text-gray-600' }}">
-                            Klaster 3 (Low)
-                        </a>
+                <!-- Donut Komposisi Klaster -->
+                <div class="bg-white rounded-2xl p-5 border border-[#F2E4E4] shadow-xs flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900 tracking-tight">Komposisi Biaya per Klaster</h3>
+                        <p class="text-xs text-gray-700 mb-3">Distribusi anggaran iklan pada masing-masing segmen klaster</p>
+                        <div class="relative h-52 w-full flex items-center justify-center">
+                            <canvas id="clusterDonutChart"></canvas>
+                        </div>
                     </div>
-                </form>
+                    <div class="mt-3 pt-3 border-t border-gray-100 text-xs flex justify-between font-bold text-gray-700">
+                        <span>Total Biaya Terklaster:</span>
+                        <span>{{ \App\Services\KpiService::formatRupiah($totalClusterSpend) }}</span>
+                    </div>
+                </div>
+            </div>
+        @endif
 
-                <a href="{{ route('clustering.export') }}"
-                    class="px-3 py-1.5 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-semibold border border-gray-200 transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-file-csv text-emerald-600"></i>
-                    <span>Ekspor Hasil ke CSV</span>
-                </a>
+        <!-- 5. SIMULASI ALOKASI ANGGARAN (±20% BATAS, TOTAL TETAP) -->
+        @if($recommendations->isNotEmpty())
+            <div class="bg-white rounded-2xl border border-[#F2E4E4] shadow-xs overflow-hidden">
+                <div class="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900 tracking-tight">Simulasi Alokasi Anggaran (Realokasi
+                            Proporsional &plusmn;20%)</h3>
+                        <p class="text-xs text-gray-700">Pergeseran anggaran dari kampanye berkinerja rendah ke ROAS terbaik dengan
+                            total anggaran tetap</p>
+                    </div>
+                    <div class="text-xs font-bold text-[#741C25] bg-red-50 px-3 py-1.5 rounded-xl border border-red-100">
+                        Total Tetap: {{ \App\Services\KpiService::formatRupiah($totalCurrentBudget) }} &rarr;
+                        {{ \App\Services\KpiService::formatRupiah($totalProposedBudget) }}
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-[#FFF9F9] border-b border-[#F2E4E4] text-[11px] font-bold text-gray-600 uppercase tracking-wider">
+                                <th class="py-3 px-4">Platform &amp; Jumlah Kampanye</th>
+                                <th class="py-3 px-4 text-center">Status</th>
+                                <th class="py-3 px-4 text-right">ROAS</th>
+                                <th class="py-3 px-4 text-right">Anggaran Sekarang</th>
+                                <th class="py-3 px-4 text-right">Usulan Anggaran</th>
+                                <th class="py-3 px-4 text-right">Perubahan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-xs">
+                            @foreach($recommendations as $rec)
+                                @php
+                                    $ev = $rec->kpi_evidence ?? [];
+                                    $delta = $ev['budget_delta_pct'] ?? 0;
+                                @endphp
+                                <tr class="hover:bg-gray-50/70">
+                                    <td class="py-3 px-4 font-bold text-gray-900">
+                                        {{ $rec->platform->name ?? '-' }}
+                                        <span class="text-[11px] font-normal text-gray-700 block">{{ $ev['campaigns_count'] ?? 1 }}
+                                            kampanye aktif</span>
+                                    </td>
+                                    <td class="py-3 px-4 text-center font-semibold">{{ $rec->status }}</td>
+                                    <td class="py-3 px-4 text-right font-bold">{{ number_format($ev['roas'] ?? 0, 2) }}x</td>
+                                    <td class="py-3 px-4 text-right text-gray-700">
+                                        {{ \App\Services\KpiService::formatRupiah($ev['current_budget'] ?? 0) }}</td>
+                                    <td class="py-3 px-4 text-right font-bold text-gray-900">
+                                        {{ \App\Services\KpiService::formatRupiah($ev['proposed_budget'] ?? 0) }}</td>
+                                    <td
+                                        class="py-3 px-4 text-right font-extrabold {{ $delta > 0 ? 'text-emerald-600' : ($delta < 0 ? 'text-rose-600' : 'text-gray-700') }}">
+                                        {{ $delta > 0 ? '+' : '' }}{{ number_format($delta, 1) }}%
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
+
+        <!-- 6. PANEL DETAIL MODAL (Grafik Tren Harian & Rumus KPI) -->
+        <div id="detailModal"
+            class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div
+                class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-[#F2E4E4] max-h-[90vh] overflow-y-auto">
+                <div class="flex items-start justify-between gap-3 pb-3 border-b border-gray-100 mb-4">
+                    <div>
+                        <h3 id="modalTitle" class="text-base font-extrabold text-gray-900">Detail Kampanye</h3>
+                        <p id="modalSubtitle" class="text-xs text-gray-700">Grafik tren harian dan rumus KPI yang digunakan</p>
+                    </div>
+                    <button type="button" onclick="closeDetailModal()"
+                        class="text-gray-700 hover:text-gray-700 text-lg cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="mb-4">
+                    <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Grafik Tren ROAS Harian / Periode
+                    </h4>
+                    <div class="relative h-48 w-full bg-gray-50 rounded-xl p-2 border border-gray-100">
+                        <canvas id="detailTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="p-3.5 bg-[#FFF9F9] rounded-xl border border-[#F2E4E4] text-xs space-y-1.5">
+                    <div class="font-bold text-[#741C25] mb-1">Rumus KPI yang Dipakai:</div>
+                    <div id="modalFormulas" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-gray-700"></div>
+                </div>
             </div>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead
-                    class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
-                    <tr>
-                        <th class="py-3 px-4">
-                            Nama Kampanye
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(campaign name)</div>
-                        </th>
-                        <th class="py-3 px-3">
-                            Saluran
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(platform)</div>
-                        </th>
-                        <th class="py-3 px-3">
-                            Klaster Ditugaskan
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(cluster)</div>
-                        </th>
-                        <th class="py-3 px-3">
-                            Biaya Iklan
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(spend)</div>
-                        </th>
-                        <th class="py-3 px-3">
-                            Biaya per Pesanan
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(cpr idr)</div>
-                        </th>
-                        <th class="py-3 px-3">
-                            Efisiensi
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(roas)</div>
-                        </th>
-                        <th class="py-3 px-3">
-                            Jarak ke Titik Pusat
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(centroid dist)</div>
-                        </th>
-                        <th class="py-3 px-4 text-center">
-                            Status Aksi
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(action status)</div>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 text-gray-700">
-                    @forelse($details as $d)
-                        @php
-                            $feats = $d->features_values ?? [];
-                            $cIdx = $d->cluster_label;
-                            $badgeStyle = match ($cIdx) {
-                                0 => 'bg-emerald-100 text-emerald-800',
-                                1 => 'bg-amber-100 text-amber-800',
-                                default => 'bg-red-100 text-red-800'
-                            };
-                            $actionBadge = match ($cIdx) {
-                                0 => 'bg-emerald-500 text-white',
-                                1 => 'bg-amber-500 text-white',
-                                default => 'bg-red-600 text-white'
-                            };
-                        @endphp
-                        <tr class="hover:bg-red-50/30 transition-colors">
-                            <td class="py-3.5 px-4 font-semibold text-gray-900">
-                                <div>{{ $d->campaign->name ?? 'Kampanye' }}</div>
-                                <div class="text-[10px] text-gray-400 font-normal">
-                                    ID: {{ $d->campaign->campaign_code ?? 'CMP' }} &bull; {{ $d->campaign->product_menu ?? '' }}
-                                </div>
-                            </td>
-                            <td class="py-3.5 px-3">
-                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold"
-                                    style="background-color: {{ $d->campaign->platform->bg_color ?? '#FFF1ED' }}; color: {{ $d->campaign->platform->badge_color ?? '#EE4D2D' }};">
-                                    @if(strtolower($d->campaign->platform->code ?? '') === 'grabfood')
-                                        <span class="w-5 h-5 rounded overflow-hidden inline-flex items-center justify-center shrink-0 bg-[#00B14F]">
-                                            <img src="{{ $d->campaign->platform->logo ?? asset('images/logo-grabfood.png') }}" 
-                                                 alt="GrabFood" class="w-4 h-4 object-contain">
-                                        </span>
-                                    @else
-                                        <span class="w-5 h-5 rounded overflow-hidden inline-block shrink-0">
-                                            <img src="{{ $d->campaign->platform->logo ?? asset('images/logo-' . ($d->campaign->platform->code ?? 'gofood') . '.jpeg') }}" 
-                                                 alt="" class="w-full h-full object-cover">
-                                        </span>
-                                    @endif
-                                    <span>{{ $d->campaign->platform->name ?? 'Platform' }}</span>
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-3">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $badgeStyle }}">
-                                    {{ $d->cluster_name }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-3 font-medium">
-                                {{ \App\Services\KpiService::formatRupiah($feats['spend'] ?? 0) }}</td>
-                            <td class="py-3.5 px-3 font-semibold">Rp {{ number_format($feats['cpr'] ?? 0, 0, ',', '.') }}</td>
-                            <td
-                                class="py-3.5 px-3 font-black text-sm {{ ($feats['roas'] ?? 0) >= 4.5 ? 'text-emerald-600' : (($feats['roas'] ?? 0) >= 4.0 ? 'text-blue-600' : 'text-amber-600') }}">
-                                {{ $feats['roas'] ?? 0 }}x
-                            </td>
-                            <td class="py-3.5 px-3 font-mono text-[11px] text-gray-500">
-                                {{ $d->distance_to_centroid }} <span
-                                    class="text-[10px] text-gray-400">({{ $d->distance_to_centroid < 0.5 ? 'Sangat Dekat' : 'Moderat' }})</span>
-                            </td>
-                            <td class="py-3.5 px-4 text-center">
-                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold {{ $actionBadge }}">
-                                    {{ $d->action_recommendation }}
-                                </span>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="py-8 text-center text-gray-400">Tidak ada detail klaster ditemukan.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="p-4 border-t border-gray-100 flex items-center justify-between text-xs">
-            <div class="text-gray-500">
-                Menampilkan {{ $details->firstItem() ?? 0 }} - {{ $details->lastItem() ?? 0 }} dari {{ $details->total() }}
-                kampanye teranalisis
-            </div>
-            <div>
-                {{ $details->links() }}
-            </div>
-        </div>
-    </div>
+    @endif
 @endsection
 
 @push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // 1. Scatter Plot CPR vs ROAS
-            const ctxScatter = document.getElementById('scatterClusterChart').getContext('2d');
-            const rawDatasets = @json($scatterDatasets);
+    @if($latestResult || $recommendations->isNotEmpty())
+        <script>
+            const recDetailsMap = @json($recommendations->keyBy('id'));
+            let detailChartInstance = null;
 
-            new Chart(ctxScatter, {
-                type: 'scatter',
-                data: {
-                    datasets: rawDatasets
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: { font: { size: 10 } }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function (ctx) {
-                                    const p = ctx.raw;
-                                    return p.name + ' (' + p.platform + '): CPR Rp ' + new Intl.NumberFormat('id-ID').format(p.x) + ' | ROAS ' + p.y + 'x';
-                                }
-                            }
-                        }
+            function openDetailModal(recId) {
+                const rec = recDetailsMap[recId];
+                if (!rec) return;
+
+                const ev = rec.kpi_evidence || {};
+                document.getElementById('modalTitle').textContent = (rec.platform ? rec.platform.name : 'Platform') + ' (' + (ev.campaigns_count || 1) + ' Kampanye)';
+                document.getElementById('modalSubtitle').textContent = 'Status: ' + rec.status + ' • Skor Kesehatan: ' + rec.health_score + '/100';
+
+                document.getElementById('modalFormulas').innerHTML = `
+                    <div><strong>ROAS:</strong> Revenue &divide; Spend = <b>${Number(ev.roas || 0).toFixed(2)}x</b></div>
+                    <div><strong>ROAS Impas:</strong> 1 &divide; (1 - Komisi - HPP) = <b>${Number(ev.roas_breakeven || 2.22).toFixed(2)}x</b></div>
+                    <div><strong>Profit:</strong> (Revenue &times; Margin) - Spend = <b>Rp ${Number(ev.profit || 0).toLocaleString('id-ID')}</b></div>
+                    <div><strong>ROI Iklan:</strong> (Profit &divide; Spend) &times; 100 = <b>${Number(ev.roi || 0).toFixed(1)}%</b></div>
+                    <div><strong>CPA:</strong> Spend &divide; Orders = <b>Rp ${Number(ev.cpa || 0).toLocaleString('id-ID')}</b></div>
+                    <div><strong>CTR &amp; CVR:</strong> ${Number(ev.ctr || 0).toFixed(2)}% &bull; ${Number(ev.cvr || 0).toFixed(2)}%</div>
+                `;
+
+                const series = ev.daily_series || [];
+                const ctx = document.getElementById('detailTrendChart').getContext('2d');
+                if (detailChartInstance) detailChartInstance.destroy();
+
+                detailChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: series.length ? series.map(s => s.date) : ['Periode Ini'],
+                        datasets: [{
+                            label: 'ROAS (x)',
+                            data: series.length ? series.map(s => s.roas) : [ev.roas || 0],
+                            borderColor: '#741C25',
+                            backgroundColor: 'rgba(116, 28, 37, 0.1)',
+                            borderWidth: 2.5,
+                            tension: 0.3,
+                            fill: true,
+                        }]
                     },
-                    scales: {
-                        x: {
-                            title: { display: true, text: 'Biaya Per Hasil / CPR (IDR)', font: { size: 11, weight: 'bold' } },
-                            grid: { color: '#F3E8E8' },
-                            ticks: {
-                                callback: function (val) { return 'Rp ' + (val / 1000).toFixed(0) + 'k'; }
-                            }
-                        },
-                        y: {
-                            title: { display: true, text: 'Return on Ad Spend (ROAS)', font: { size: 11, weight: 'bold' } },
-                            grid: { color: '#F3E8E8' },
-                            ticks: {
-                                callback: function (val) { return val + 'x'; }
-                            }
-                        }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
                     }
-                }
-            });
+                });
 
-            // 2. Donut Spend Distribution
-            const ctxDonut = document.getElementById('clusterDonutChart').getContext('2d');
-            const donutLabels = @json($donutLabels);
-            const donutData = @json($donutData);
-            const donutColors = @json($donutColors);
+                document.getElementById('detailModal').classList.remove('hidden');
+            }
 
-            new Chart(ctxDonut, {
-                type: 'doughnut',
-                data: {
-                    labels: donutLabels,
-                    datasets: [{
-                        data: donutData,
-                        backgroundColor: donutColors,
-                        borderWidth: 2,
-                        borderColor: '#ffffff',
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function (ctx) {
-                                    return ctx.label + ': Rp ' + new Intl.NumberFormat('id-ID').format(ctx.parsed);
+            function closeDetailModal() {
+                document.getElementById('detailModal').classList.add('hidden');
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const scatterEl = document.getElementById('clusterScatterChart');
+                if (scatterEl) {
+                    new Chart(scatterEl.getContext('2d'), {
+                        type: 'scatter',
+                        data: { datasets: @json($scatterDatasets) },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (ctx) {
+                                            const p = ctx.raw;
+                                            return `${p.name} (${p.platform}): ROAS ${p.x}x | CPA Rp ${Number(p.y).toLocaleString('id-ID')}`;
+                                        }
+                                    }
                                 }
+                            },
+                            scales: {
+                                x: { title: { display: true, text: 'ROAS (x)', font: { size: 11, weight: 'bold' } }, beginAtZero: true },
+                                y: { title: { display: true, text: 'CPA / Biaya per Pesanan (Rp)', font: { size: 11, weight: 'bold' } }, beginAtZero: true }
                             }
                         }
-                    },
-                    cutout: '70%',
+                    });
+                }
+
+                const donutEl = document.getElementById('clusterDonutChart');
+                if (donutEl) {
+                    new Chart(donutEl.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: @json($donutLabels),
+                            datasets: [{
+                                data: @json($donutData),
+                                backgroundColor: @json($donutColors),
+                                borderWidth: 2,
+                                borderColor: '#ffffff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '65%',
+                            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+                        }
+                    });
                 }
             });
-        });
-    </script>
+        </script>
+    @endif
 @endpush

@@ -37,4 +37,20 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function isAdmin(): bool
+    {
+        $role = strtolower(trim((string) $this->role));
+        return in_array($role, ['admin', 'admin keuangan'], true);
+    }
+
+    public function isOwner(): bool
+    {
+        return strtolower(trim((string) $this->role)) === 'owner';
+    }
+
+    public function roleLabel(): string
+    {
+        return $this->isAdmin() ? 'Admin Keuangan' : 'Owner';
+    }
 }

@@ -10,13 +10,12 @@
             <img src="{{ asset('images/logo-pasta-nafisa.jpg') }}" alt="Pasta Nafisa" class="w-full h-full object-contain">
         </div>
         <h2 class="text-xl font-bold tracking-tight">Pasta Nafisa</h2>
-        <p class="text-xs text-red-200 mt-1">Multi-Channel Ads Analytics & Intelligence</p>
     </div>
 
     <div class="p-6 sm:p-8">
         <div class="mb-6">
             <h3 class="text-lg font-bold text-gray-900">Masuk ke Akun Anda</h3>
-            <p class="text-xs text-gray-500 mt-1">Masukkan kredensial terdaftar untuk mengakses dashboard analitik.</p>
+            <p class="text-xs text-gray-700 mt-1">Masukkan kredensial terdaftar untuk mengakses dashboard analitik.</p>
         </div>
 
         @if(session('info'))
@@ -43,7 +42,7 @@
                     Alamat Email
                 </label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-700">
                         <i class="fa-regular fa-envelope text-sm"></i>
                     </div>
                     <input type="email" 
@@ -65,7 +64,7 @@
                     </label>
                 </div>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-700">
                         <i class="fa-solid fa-lock text-sm"></i>
                     </div>
                     <input type="password" 
@@ -93,25 +92,6 @@
                 <i class="fa-solid fa-arrow-right text-xs"></i>
             </button>
         </form>
-
-        <!-- Demo Account Helper Box -->
-        <div class="mt-6 p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900">
-            <div class="font-bold flex items-center gap-1.5 mb-1 text-amber-950">
-                <i class="fa-solid fa-key text-amber-700"></i> Akun Demo Siap Pakai:
-            </div>
-            <div class="grid grid-cols-2 gap-1 text-[11px] text-amber-800">
-                <div>Email: <span class="font-mono font-bold">admin@pastanafisa.id</span></div>
-                <div>Password: <span class="font-mono font-bold">password123</span></div>
-            </div>
-        </div>
-
-        <!-- Register Link -->
-        <div class="mt-6 text-center text-xs text-gray-500">
-            Belum memiliki akses? 
-            <a href="{{ route('register') }}" class="font-bold text-[#741C25] hover:underline">
-                Daftar Akun Baru
-            </a>
-        </div>
     </div>
 </div>
 @endsection

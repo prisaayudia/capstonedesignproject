@@ -240,6 +240,56 @@ class KpiService
     }
 
     /**
+     * Normalize Indonesian/English formatted numeric inputs (e.g. "150000,50", "1.500.000,25", "150.000")
+     * before framework numeric validation while leaving genuinely non-numeric strings intact.
+     */
+    public static function parseFormattedNumber(mixed $val): mixed
+    {
+        if ($val === null || $val === '' || is_int($val) || is_float($val)) {
+            return $val;
+        }
+        if (!is_string($val)) {
+            return $val;
+        }
+
+        $str = trim($val);
+        $str = str_ireplace(['rp', 'idr', ' '], '', $str);
+        $str = trim($str);
+
+        if ($str === '' || !preg_match('/^-?[0-9.,]+$/', $str) || !preg_match('/\d/', $str)) {
+            return $val;
+        }
+
+        $hasDot = str_contains($str, '.');
+        $hasComma = str_contains($str, ',');
+
+        if ($hasDot && $hasComma) {
+            if (strrpos($str, ',') > strrpos($str, '.')) {
+                $str = str_replace('.', '', $str);
+                $str = str_replace(',', '.', $str);
+            } else {
+                $str = str_replace(',', '', $str);
+            }
+        } elseif ($hasComma) {
+            $parts = explode(',', $str);
+            $intDigits = ltrim($parts[0], '-');
+            if (count($parts) > 2 || (strlen($intDigits) <= 3 && strlen($parts[1]) === 3 && (int) $intDigits >= 1)) {
+                $str = str_replace(',', '', $str);
+            } else {
+                $str = str_replace(',', '.', $str);
+            }
+        } elseif ($hasDot) {
+            $parts = explode('.', $str);
+            $intDigits = ltrim($parts[0], '-');
+            if (count($parts) > 2 || (strlen($intDigits) <= 3 && strlen($parts[1]) === 3 && (int) $intDigits >= 1)) {
+                $str = str_replace('.', '', $str);
+            }
+        }
+
+        return is_numeric($str) ? (string) $str : $val;
+    }
+
+    /**
      * Format numbers with thousand separators.
      */
     public static function formatNumber(float|int $num, int $decimals = 0): string

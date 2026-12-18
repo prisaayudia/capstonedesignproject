@@ -18,9 +18,8 @@ class SettingsController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $isFastApiOnline = $this->fastApiService->isHealthy();
 
-        return view('settings.index', compact('user', 'isFastApiOnline'));
+        return view('settings.index', compact('user'));
     }
 
     public function updateProfile(Request $request)
@@ -29,7 +28,6 @@ class SettingsController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'role' => 'required|string|max:100',
         ]);
 
         $user->update($validated);

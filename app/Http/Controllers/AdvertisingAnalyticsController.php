@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AdPerformance;
+use App\Models\BusinessParam;
 use App\Models\Campaign;
 use App\Models\Platform;
 use App\Services\KpiService;
@@ -74,6 +75,31 @@ class AdvertisingAnalyticsController extends Controller
 
         // Aggregate 8 KPIs
         $kpi = $this->kpiService->aggregatePerformance($perfQuery);
+
+        // Previous period comparison (100% from DB)
+        $prevRange = $this->kpiService->resolvePreviousDateRange($range);
+        $prevPerfQuery = AdPerformance::whereHas('campaign', function ($cq) use ($prevRange) {
+            $cq->whereDate('start_date', '<=', $prevRange['end_date'])
+               ->whereDate('end_date', '>=', $prevRange['start_date']);
+        });
+        if ($selectedPlatform) {
+            $prevPerfQuery->where('platform_id', $selectedPlatform->id);
+        }
+        if ($selectedCampaign) {
+            $prevPerfQuery->where('campaign_id', $selectedCampaign->id);
+        }
+        $prevKpi = $this->kpiService->aggregatePerformance($prevPerfQuery);
+        $comparison = $this->kpiService->calculateComparison($kpi, $prevKpi, $prevRange['label']);
+
+        // Extra real diffs for CPC, CPR, CVR
+        $cpcDiff = ($prevKpi['cpc'] > 0) ? round($kpi['cpc'] - $prevKpi['cpc']) : null;
+        $cprDiff = ($prevKpi['cpr'] > 0) ? round($kpi['cpr'] - $prevKpi['cpr']) : null;
+        $cvrDiff = ($prevKpi['conversion_rate'] > 0) ? round($kpi['conversion_rate'] - $prevKpi['conversion_rate'], 2) : null;
+
+        // Business breakeven ROAS from business_params table (if exists)
+        $businessParam = BusinessParam::where('platform_id', $selectedPlatform?->id)->first()
+            ?? BusinessParam::whereNull('platform_id')->first();
+        $roasBreakeven = $businessParam ? (float) $businessParam->roas_breakeven : null;
 
         // Weekly Spend vs Revenue (Mg 1, Mg 2, Mg 3, Mg 4)
         $start = Carbon::parse($range['start_date'] ?? $range['start']);
@@ -178,6 +204,9 @@ class AdvertisingAnalyticsController extends Controller
             $campaigns = $campaigns->sortBy('period_cpr');
         }
 
+        $totalBudget = (float) $campaigns->sum('budget');
+        $budgetUtilization = $totalBudget > 0 ? round(($kpi['spend'] / $totalBudget) * 100, 1) : null;
+
         // Paginate collection manually
         $perPage = 10;
         $page = $request->query('page', 1);
@@ -192,6 +221,13 @@ class AdvertisingAnalyticsController extends Controller
 
         return view('analytics.index', compact(
             'kpi',
+            'prevKpi',
+            'comparison',
+            'cpcDiff',
+            'cprDiff',
+            'cvrDiff',
+            'roasBreakeven',
+            'budgetUtilization',
             'range',
             'platforms',
             'platformCode',

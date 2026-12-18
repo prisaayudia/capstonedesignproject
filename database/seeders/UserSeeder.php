@@ -13,8 +13,18 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@pastanafisa.id'],
             [
-                'name' => 'Nafisa Admin',
-                'role' => 'Manajer Marketing Pasta Nafisa',
+                'name' => 'Admin Keuangan',
+                'role' => 'Admin',
+                'password' => Hash::make('password123'),
+                'avatar' => null,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'owner@pastanafisa.id'],
+            [
+                'name' => 'Owner Pasta Nafisa',
+                'role' => 'Owner',
                 'password' => Hash::make('password123'),
                 'avatar' => null,
             ]

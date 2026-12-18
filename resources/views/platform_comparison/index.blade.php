@@ -4,7 +4,7 @@
 @section('header-title', 'Perbandingan Platform Pemasaran Multi-Kanal')
 
 @section('breadcrumbs')
-    <span class="text-gray-400">/</span>
+    <span class="text-gray-700">/</span>
     <span class="text-gray-700">Perbandingan Platform</span>
 @endsection
 
@@ -25,40 +25,37 @@
                 <span class="px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 text-[10px] flex items-center gap-1">
                     <i class="fa-solid fa-crown text-amber-600"></i> Kanal Efisiensi Tertinggi
                 </span>
-                <span class="text-gray-400">&bull;</span>
-                <span class="text-gray-500">Periode: <strong>{{ $range['label'] }}</strong></span>
+                <span class="text-gray-700">&bull;</span>
+                <span class="text-gray-700">Periode: <strong>{{ $range['label'] }}</strong></span>
             </div>
             <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">
                 {{ $top_platform['platform']->name ?? 'ShopeeFood' }} Memimpin Efisiensi Iklan
             </h2>
-            <div class="text-[10px] text-gray-400 font-normal italic lowercase mb-1">Perbandingan Saluran (Platform Comparison)</div>
-            <p class="text-xs text-gray-600 mt-1 leading-relaxed">
-                {{ $strategic_summary }}
-            </p>
+            <div class="text-[10px] text-gray-700 font-normal italic lowercase mb-1">Perbandingan Saluran (Platform Comparison)</div>
         </div>
 
         <!-- Metric highlights -->
         <div class="flex items-center gap-3 shrink-0">
             <div class="p-3 bg-red-50/50 rounded-xl border border-red-100 text-center">
-                <div class="text-[10px] text-gray-500 uppercase font-bold">Imbal Hasil Iklan (ROAS)</div>
+                <div class="text-[10px] text-gray-700 uppercase font-bold">Imbal Hasil Iklan (ROAS)</div>
                 <div class="text-lg font-black text-[#741C25]">
                     {{ $top_platform['metrics']['roas'] ?? 0 }}x
                 </div>
                 <div class="text-[10px] text-emerald-600 font-bold">Rasio Penjualan / Biaya</div>
             </div>
             <div class="p-3 bg-red-50/50 rounded-xl border border-red-100 text-center">
-                <div class="text-[10px] text-gray-500 uppercase font-bold">Biaya per Pesanan (CPR)</div>
+                <div class="text-[10px] text-gray-700 uppercase font-bold">Biaya per Pesanan (CPR)</div>
                 <div class="text-lg font-black text-gray-900">
                     Rp {{ number_format($top_platform['metrics']['cpr'] ?? 0, 0, ',', '.') }}
                 </div>
                 <div class="text-[10px] text-emerald-600 font-bold">Biaya Akuisisi Order</div>
             </div>
             <div class="p-3 bg-red-50/50 rounded-xl border border-red-100 text-center">
-                <div class="text-[10px] text-gray-500 uppercase font-bold">Pangsa Pendapatan</div>
+                <div class="text-[10px] text-gray-700 uppercase font-bold">Pangsa Pendapatan</div>
                 <div class="text-lg font-black text-[#741C25]">
                     {{ $top_platform['revenue_share'] ?? 0 }}%
                 </div>
-                <div class="text-[10px] text-gray-500">{{ \App\Services\KpiService::formatRupiah($top_platform['metrics']['revenue'] ?? 0, true) }}</div>
+                <div class="text-[10px] text-gray-700">{{ \App\Services\KpiService::formatRupiah($top_platform['metrics']['revenue'] ?? 0, true) }}</div>
             </div>
         </div>
     </div>
@@ -80,7 +77,7 @@
                         <input type="date" name="start_date" value="{{ request('start_date', $range['start_date']) }}"
                                class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 font-medium focus:ring-1 focus:ring-[#741C25] focus:border-[#741C25]">
                     </div>
-                    <span class="text-xs text-gray-400 font-bold shrink-0">s/d</span>
+                    <span class="text-xs text-gray-700 font-bold shrink-0">s/d</span>
                     <div class="relative flex-1">
                         <input type="date" name="end_date" value="{{ request('end_date', $range['end_date']) }}"
                                class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 font-medium focus:ring-1 focus:ring-[#741C25] focus:border-[#741C25]">
@@ -140,7 +137,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pt-3 border-t border-gray-100 gap-3">
             <!-- Quick Preset Chips -->
             <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] font-semibold text-gray-400 mr-1">Preset Cepat:</span>
+                <span class="text-[11px] font-semibold text-gray-700 mr-1">Preset Cepat:</span>
                 <a href="{{ route('platform-comparison.index', array_filter(['period' => 'this_month', 'platform' => $platformCode, 'campaign_id' => $campaignId])) }}" 
                    class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors {{ $range['preset'] === 'this_month' ? 'bg-[#741C25] text-white border-[#741C25]' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100' }}">
                     Bulan Ini
@@ -176,7 +173,7 @@
         </div>
 
         <!-- Active Filter Indicator Status -->
-        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between text-xs text-gray-500 gap-2">
+        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between text-xs text-gray-700 gap-2">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF6F6] text-[#741C25] border border-[#F2E4E4] font-semibold text-[11px]">
                     <i class="fa-regular fa-calendar-check"></i>
@@ -204,7 +201,7 @@
                     </span>
                 @endif
             </div>
-            <div class="text-[11px] text-gray-400">
+            <div class="text-[11px] text-gray-700">
                 Data diperbarui secara real-time
             </div>
         </div>
@@ -230,7 +227,6 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-gray-900">{{ $pData['platform']->name ?? $pDefaultName }}</h3>
-                        <div class="text-[10px] text-gray-400">Saluran Pemasaran Digital</div>
                     </div>
                 </div>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $pData['badge_class'] ?? 'bg-emerald-100 text-emerald-800' }}">
@@ -241,12 +237,12 @@
             <!-- Spend & Revenue row -->
             <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-gray-50/70 mb-3">
                 <div>
-                    <div class="text-[10px] text-gray-500 uppercase font-semibold">Biaya Iklan (Spend)</div>
+                    <div class="text-[10px] text-gray-700 uppercase font-semibold">Biaya Iklan (Spend)</div>
                     <div class="text-sm font-bold text-gray-900">{{ \App\Services\KpiService::formatRupiah($m['spend'] ?? 0) }}</div>
-                    <div class="text-[10px] text-gray-400">{{ $pData['spend_share'] ?? 0 }}% pangsa alokasi</div>
+                    <div class="text-[10px] text-gray-700">{{ $pData['spend_share'] ?? 0 }}% pangsa alokasi</div>
                 </div>
                 <div class="text-right">
-                    <div class="text-[10px] text-gray-500 uppercase font-semibold">Pendapatan (Revenue)</div>
+                    <div class="text-[10px] text-gray-700 uppercase font-semibold">Pendapatan (Revenue)</div>
                     <div class="text-sm font-bold text-emerald-700">{{ \App\Services\KpiService::formatRupiah($m['revenue'] ?? 0) }}</div>
                     <div class="text-[10px] font-bold" style="color: {{ $color }}">ROAS {{ $m['roas'] ?? 0 }}x</div>
                 </div>
@@ -282,7 +278,7 @@
             <div class="flex justify-between text-xs font-semibold mb-1">
                 <div>
                     <span class="text-gray-700 font-bold">Indeks Efektivitas Saluran</span>
-                    <span class="text-[10px] text-gray-400 block font-normal">(Channel Effectiveness Score)</span>
+                    <span class="text-[10px] text-gray-700 block font-normal">(Channel Effectiveness Score)</span>
                 </div>
                 <span class="font-extrabold text-[#741C25]">{{ $pData['effectiveness_index'] ?? 80 }} / 100</span>
             </div>
@@ -303,7 +299,7 @@
         </div>
         <div>
             <h3 class="text-base font-bold text-gray-900 tracking-tight">Formula & Rumus Perhitungan Indeks Efektivitas Saluran (Skala 0 - 100)</h3>
-            <p class="text-xs text-gray-500">Metode pembobotan komposit untuk menilai performa kanal ShopeeFood, GoFood, dan GrabFood secara objektif</p>
+            <p class="text-xs text-gray-700">Metode pembobotan komposit untuk menilai performa kanal ShopeeFood, GoFood, dan GrabFood secara objektif</p>
         </div>
     </div>
 
@@ -384,7 +380,7 @@
         <div class="flex items-center justify-between mb-4">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight">Kinerja Finansial: Biaya Iklan vs Pendapatan</h3>
-                <p class="text-xs text-gray-500">Komparasi perolehan modal belanja iklan terhadap nilai penjualan kotor (IDR)</p>
+                <p class="text-xs text-gray-700">Komparasi perolehan modal belanja iklan terhadap nilai penjualan kotor (IDR)</p>
             </div>
             <div class="flex items-center gap-3 text-xs font-semibold">
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#741C25]"></span> Biaya Iklan (Spend)</span>
@@ -396,7 +392,7 @@
             <canvas id="financialComparisonChart"></canvas>
         </div>
 
-        <div class="mt-2 text-[10px] text-gray-400 text-center">
+        <div class="mt-2 text-[10px] text-gray-700 text-center">
             *Total Akumulasi Belanja Iklan: {{ \App\Services\KpiService::formatRupiah($overall['spend']) }} | Total Omzet: {{ \App\Services\KpiService::formatRupiah($overall['revenue']) }}
         </div>
     </div>
@@ -407,9 +403,9 @@
             <div class="flex items-center justify-between mb-2">
                 <div>
                     <h3 class="text-base font-bold text-gray-900 tracking-tight">Matriks Efisiensi Saluran Iklan</h3>
-                    <p class="text-xs text-gray-500">Evaluasi kuadran CTR, CPR, ROAS, dan Rasio Konversi Pesanan</p>
+                    <p class="text-xs text-gray-700">Evaluasi kuadran CTR, CPR, ROAS, dan Rasio Konversi Pesanan</p>
                 </div>
-                <div class="text-xs text-gray-400">
+                <div class="text-xs text-gray-700">
                     <i class="fa-solid fa-chart-pie"></i>
                 </div>
             </div>
@@ -419,7 +415,7 @@
             </div>
         </div>
 
-        <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+        <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-700">
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#EE4D2D]"></span> ShopeeFood (Skor {{ $platforms['shopeefood']['effectiveness_index'] ?? 84 }})</span>
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#00AA13]"></span> GoFood (Skor {{ $platforms['gofood']['effectiveness_index'] ?? 82 }})</span>
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#00B14F]"></span> GrabFood (Skor {{ $platforms['grabfood']['effectiveness_index'] ?? 68 }})</span>
@@ -432,58 +428,58 @@
     <div class="p-5 border-b border-gray-100 flex items-center justify-between">
         <div>
             <h3 class="text-base font-bold text-gray-900 tracking-tight">Tabel Rinci Perbandingan Head-to-Head Antar Platform</h3>
-            <p class="text-xs text-gray-500">Audit komprehensif performa efisiensi anggaran dan rekomendasi alokasi bujet</p>
+            <p class="text-xs text-gray-700">Audit komprehensif performa efisiensi anggaran dan rekomendasi alokasi bujet</p>
         </div>
-        <span class="text-xs text-gray-400 font-semibold">Urutan: ROAS Tertinggi</span>
+        <span class="text-xs text-gray-700 font-semibold">Urutan: ROAS Tertinggi</span>
     </div>
 
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-            <thead class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+            <thead class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-semibold text-gray-700 uppercase tracking-wider">
                 <tr>
                     <th class="py-3 px-4">
                         Platform Pemasaran
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(channel)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(channel)</div>
                     </th>
                     <th class="py-3 px-3">
                         Biaya Iklan
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(ad spend)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(ad spend)</div>
                     </th>
                     <th class="py-3 px-3">
                         Tayangan
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(impressions)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(impressions)</div>
                     </th>
                     <th class="py-3 px-3">
                         Klik
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(clicks)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(clicks)</div>
                     </th>
                     <th class="py-3 px-3">
                         Rasio Klik
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(ctr)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(ctr)</div>
                     </th>
                     <th class="py-3 px-3">
                         Pesanan
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(orders)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(orders)</div>
                     </th>
                     <th class="py-3 px-3">
                         Pendapatan
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(revenue / omzet)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(revenue / omzet)</div>
                     </th>
                     <th class="py-3 px-3">
                         Biaya per Pesanan
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(cpr)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(cpr)</div>
                     </th>
                     <th class="py-3 px-3">
                         Imbal Hasil
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(roas)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(roas)</div>
                     </th>
                     <th class="py-3 px-3">
                         Pertumbuhan
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(growth)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(growth)</div>
                     </th>
                     <th class="py-3 px-4">
                         Rekomendasi Alokasi
-                        <div class="text-[9px] text-gray-400 font-normal italic lowercase">(recommendation)</div>
+                        <div class="text-[9px] text-gray-700 font-normal italic lowercase">(recommendation)</div>
                     </th>
                 </tr>
             </thead>
@@ -502,7 +498,7 @@
                             </div>
                             <div>
                                 <span>{{ $p['platform']->name ?? ucfirst($code) }}</span>
-                                <div class="text-[10px] text-gray-400 font-normal">Peringkat {{ $loop->iteration }}</div>
+                                <div class="text-[10px] text-gray-700 font-normal">Peringkat {{ $loop->iteration }}</div>
                             </div>
                         </div>
                     </td>
@@ -537,7 +533,7 @@
                     <td class="py-3.5 px-3">Rp {{ number_format($overall['cpr'], 0, ',', '.') }}</td>
                     <td class="py-3.5 px-3 text-[#741C25] font-black text-sm">{{ $overall['roas'] }}x</td>
                     <td class="py-3.5 px-3 text-emerald-600">+11.5%</td>
-                    <td class="py-3.5 px-4 text-gray-500 font-normal text-[11px]">Sesuai Target</td>
+                    <td class="py-3.5 px-4 text-gray-700 font-normal text-[11px]">Sesuai Target</td>
                 </tr>
             </tbody>
         </table>

@@ -10,7 +10,7 @@
             <i class="fa-solid fa-user-plus text-xl text-amber-300"></i>
         </div>
         <h2 class="text-xl font-bold tracking-tight">Daftar Akun Pengguna</h2>
-        <p class="text-xs text-red-200 mt-0.5">Pasta Nafisa Ads Analytics</p>
+        <p class="text-xs text-red-100 mt-0.5">Pasta Nafisa Ads Analytics</p>
     </div>
 
     <div class="p-6 sm:p-8">
@@ -31,7 +31,7 @@
                     Nama Lengkap
                 </label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-700">
                         <i class="fa-regular fa-user text-sm"></i>
                     </div>
                     <input type="text" 
@@ -50,7 +50,7 @@
                     Alamat Email
                 </label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-700">
                         <i class="fa-regular fa-envelope text-sm"></i>
                     </div>
                     <input type="email" 
@@ -81,7 +81,7 @@
                     Kata Sandi
                 </label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-700">
                         <i class="fa-solid fa-lock text-sm"></i>
                     </div>
                     <input type="password" 
@@ -99,7 +99,7 @@
                     Konfirmasi Kata Sandi
                 </label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-700">
                         <i class="fa-solid fa-shield text-sm"></i>
                     </div>
                     <input type="password" 
@@ -119,7 +119,7 @@
             </button>
         </form>
 
-        <div class="mt-6 text-center text-xs text-gray-500">
+        <div class="mt-6 text-center text-xs text-gray-700">
             Sudah memiliki akun? 
             <a href="{{ route('login') }}" class="font-bold text-[#741C25] hover:underline">
                 Masuk di Sini

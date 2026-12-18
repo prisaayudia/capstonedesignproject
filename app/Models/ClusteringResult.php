@@ -19,6 +19,7 @@ class ClusteringResult extends Model
         'total_campaigns',
         'clusters_summary',
         'elbow_scores',
+        'ml_recommendations',
         'is_latest',
         'notes',
     ];
@@ -29,6 +30,7 @@ class ClusteringResult extends Model
         'features_used' => 'array',
         'clusters_summary' => 'array',
         'elbow_scores' => 'array',
+        'ml_recommendations' => 'array',
         'inertia' => 'decimal:4',
         'silhouette_score' => 'decimal:4',
         'total_campaigns' => 'integer',

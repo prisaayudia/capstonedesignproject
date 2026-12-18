@@ -4,7 +4,7 @@
 @section('header-title', 'Manajemen & Database Iklan')
 
 @section('breadcrumbs')
-    <span class="text-gray-400">/</span>
+    <span class="text-gray-700">/</span>
     <span class="text-gray-700">Data Iklan</span>
 @endsection
 
@@ -13,13 +13,19 @@
         class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors">
         <i class="fa-solid fa-file-csv text-emerald-600"></i>
         <span>Unduh CSV</span>
-        <span class="text-[10px] text-gray-400 font-normal">(Export)</span>
+        <span class="text-[10px] text-gray-700 font-normal">(Export)</span>
     </a>
-    <a href="{{ route('ad-data.create') }}"
-        class="px-3.5 py-2 bg-[#741C25] hover:bg-[#58141B] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors">
-        <i class="fa-solid fa-plus"></i>
-        <span>+ Input Iklan Baru</span>
-    </a>
+    @if(auth()->user()?->isAdmin())
+        <a href="{{ route('ad-data.create') }}"
+            class="px-3.5 py-2 bg-[#741C25] hover:bg-[#58141B] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-plus"></i>
+            <span>+ Input Iklan Baru</span>
+        </a>
+    @else
+        <span class="px-3 py-2 bg-blue-50 border border-blue-200 text-blue-700 rounded-xl text-xs font-semibold">
+            <i class="fa-regular fa-eye mr-1"></i> Mode Lihat (Owner)
+        </span>
+    @endif
 @endsection
 
 @section('content')
@@ -28,12 +34,11 @@
         <div class="p-5 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h3 class="text-base font-bold text-gray-900 tracking-tight">Koleksi Seluruh Kampanye Iklan Multi-Kanal</h3>
-                <p class="text-xs text-gray-500">
-                    Kelola data kampanye, kata kunci pencarian, serta metrik performa di GoFood, GrabFood, dan ShopeeFood
-                    @if(!empty($range))
-                        &bull; <span class="text-[#741C25] font-semibold">Periode: {{ $range['label'] }}</span>
-                    @endif
-                </p>
+                @if(!empty($range))
+                    <p class="text-xs text-gray-700">
+                        <span class="text-[#741C25] font-semibold">Periode: {{ $range['label'] }}</span>
+                    </p>
+                @endif
             </div>
 
             <form method="GET" action="{{ route('ad-data.index') }}" class="flex flex-wrap items-center gap-2">
@@ -41,7 +46,7 @@
                 <div class="relative">
                     <input type="text" name="search" value="{{ $search }}" placeholder="Cari kampanye, menu, kata kunci..."
                         class="pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-1 focus:ring-[#741C25] w-56">
-                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-3 text-gray-400 text-xs"></i>
+                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-3 text-gray-700 text-xs"></i>
                 </div>
 
                 <!-- Filter Periode (Harian, Mingguan, Bulanan) -->
@@ -74,7 +79,7 @@
                     <option value="completed" {{ $status === 'completed' ? 'selected' : '' }}>Selesai (Completed)</option>
                 </select>
 
-                <a href="{{ route('ad-data.index') }}" class="p-2 text-gray-400 hover:text-gray-600 rounded-lg text-xs"
+                <a href="{{ route('ad-data.index') }}" class="p-2 text-gray-700 hover:text-gray-600 rounded-lg text-xs"
                     title="Reset Filter">
                     <i class="fa-solid fa-rotate-left"></i>
                 </a>
@@ -85,59 +90,63 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead
-                    class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-semibold text-gray-700 uppercase tracking-wider">
                     <tr>
                         <th class="py-3 px-3">
                             Kode
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(code)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(code)</div>
                         </th>
                         <th class="py-3 px-4">
                             Nama Kampanye
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(campaign name)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(campaign name)</div>
                         </th>
                         <th class="py-3 px-3 whitespace-nowrap">
                             Rentang Tanggal
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(date range)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(date range)</div>
                         </th>
                         <th class="py-3 px-3">
                             Platform
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(channel)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(channel)</div>
                         </th>
                         <th class="py-3 px-3">
                             Menu Produk
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(product)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(product)</div>
                         </th>
                         <th class="py-3 px-3">
                             Kata Kunci / Query
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(search query)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(search query)</div>
+                        </th>
+                        <th class="py-3 px-3">
+                            Anggaran Iklan
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(advertiser budget)</div>
                         </th>
                         <th class="py-3 px-3">
                             Biaya Iklan
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(ad spend)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(ad spend)</div>
                         </th>
                         <th class="py-3 px-3">
                             Pendapatan
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(revenue)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(revenue)</div>
                         </th>
                         <th class="py-3 px-3">
                             Pesanan
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(orders)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(orders)</div>
                         </th>
                         <th class="py-3 px-3">
                             Rasio Klik
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(ctr)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(ctr)</div>
                         </th>
                         <th class="py-3 px-3">
                             Imbal Hasil
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(roas)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(roas)</div>
                         </th>
                         <th class="py-3 px-3">
                             Status
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(state)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(state)</div>
                         </th>
                         <th class="py-3 px-4 text-center">
                             Aksi
-                            <div class="text-[9px] text-gray-400 font-normal italic lowercase">(action)</div>
+                            <div class="text-[9px] text-gray-700 font-normal italic lowercase">(action)</div>
                         </th>
                     </tr>
                 </thead>
@@ -153,17 +162,17 @@
                             $roas = $sp > 0 ? round($rv / $sp, 2) : 0;
                         @endphp
                         <tr class="hover:bg-red-50/30 transition-colors">
-                            <td class="py-3.5 px-3 font-mono font-bold text-gray-500">{{ $c->campaign_code }}</td>
+                            <td class="py-3.5 px-3 font-mono font-bold text-gray-700">{{ $c->campaign_code }}</td>
                             <td class="py-3.5 px-4 font-semibold text-gray-900">
                                 <div>{{ $c->name }}</div>
-                                <div class="text-[10px] text-gray-400 font-normal">{{ $c->objective }}</div>
+                                <div class="text-[10px] text-gray-700 font-normal">{{ $c->objective }}</div>
                             </td>
                             <td class="py-3.5 px-3 whitespace-nowrap text-xs text-gray-600">
                                 <div class="font-medium text-gray-800 flex items-center gap-1">
                                     <i class="fa-regular fa-calendar-days text-[10px] text-[#741C25]"></i>
                                     <span>{{ $c->start_date ? $c->start_date->translatedFormat('d M Y') : '-' }}</span>
                                 </div>
-                                <div class="text-[10px] text-gray-400 pl-3.5">
+                                <div class="text-[10px] text-gray-700 pl-3.5">
                                     s/d {{ $c->end_date ? $c->end_date->translatedFormat('d M Y') : '-' }}
                                 </div>
                             </td>
@@ -190,13 +199,14 @@
                                 @if(!empty($c->search_query))
                                     <span
                                         class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 text-[10px] font-mono border border-gray-200">
-                                        <i class="fa-solid fa-magnifying-glass text-[9px] text-gray-400"></i>
+                                        <i class="fa-solid fa-magnifying-glass text-[9px] text-gray-700"></i>
                                         {{ $c->search_query }}
                                     </span>
                                 @else
-                                    <span class="text-gray-400 text-[11px]">-</span>
+                                    <span class="text-gray-700 text-[11px]">-</span>
                                 @endif
                             </td>
+                            <td class="py-3.5 px-3 font-medium text-gray-700">{{ \App\Services\KpiService::formatRupiah($c->budget) }}</td>
                             <td class="py-3.5 px-3 font-medium">{{ \App\Services\KpiService::formatRupiah($sp) }}</td>
                             <td class="py-3.5 px-3 font-bold text-emerald-700">{{ \App\Services\KpiService::formatRupiah($rv) }}
                             </td>
@@ -225,34 +235,38 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <a href="{{ route('ad-data.edit', $c->id) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#741C25] rounded-lg transition-colors"
-                                        title="Edit Data">
-                                        <i class="fa-solid fa-pen-to-square"></i>
-                                    </a>
-                                    <form method="POST" action="{{ route('ad-data.destroy', $c->id) }}"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus kampanye ini?');"
-                                        class="inline m-0">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                            class="p-1.5 text-gray-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
-                                            title="Hapus">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
-                                    </form>
-                                </div>
+                                @if(auth()->user()?->isAdmin())
+                                    <div class="flex items-center justify-center gap-1.5">
+                                        <a href="{{ route('ad-data.edit', $c->id) }}"
+                                            class="p-1.5 text-gray-700 hover:text-[#741C25] rounded-lg transition-colors"
+                                            title="Edit Data">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <form method="POST" action="{{ route('ad-data.destroy', $c->id) }}"
+                                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus kampanye ini?');"
+                                            class="inline m-0">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="p-1.5 text-gray-700 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
+                                                title="Hapus">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                @else
+                                    <span class="text-[11px] text-gray-700 italic">Lihat Saja</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="13" class="py-12 text-center text-gray-400 bg-white">
+                            <td colspan="14" class="py-12 text-center text-gray-700 bg-white">
                                 <div class="flex flex-col items-center justify-center gap-2">
-                                    <i class="fa-solid fa-box-open text-3xl text-gray-300"></i>
+                                    <i class="fa-solid fa-box-open text-3xl text-gray-700"></i>
                                     <div class="text-xs font-semibold text-gray-600">Tidak ada data kampanye yang cocok dengan
                                         filter.</div>
-                                    <div class="text-[11px] text-gray-400">Silakan ubah filter periode atau kata kunci pencarian
+                                    <div class="text-[11px] text-gray-700">Silakan ubah filter periode atau kata kunci pencarian
                                         Anda.</div>
                                 </div>
                             </td>
